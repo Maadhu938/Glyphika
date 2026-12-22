@@ -151,6 +151,27 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background-ima
   .side-head{padding-inline:10px}
   .reset-button{padding-inline:6px}
 }
+
+#player{display:contents}
+#player:not(.expanded) .exit-icon,.expanded .enter-icon{display:none}
+html:has(#player.expanded){overflow:hidden}
+#player.expanded{
+  display:block;position:fixed;inset:0;z-index:50;
+  background:#000;color:#fff;overscroll-behavior:contain;
+}
+.expanded .stage{position:absolute;inset:0;height:100%;min-height:0;padding:0;background:#000;box-shadow:none}
+.expanded .stage-meta,.expanded #originalView,.expanded .view-label{display:none}
+.expanded #asciiView{display:flex!important;width:100%;height:100%}
+.expanded #output{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:0;box-shadow:none}
+.expanded .timeline{
+  position:absolute;bottom:0;left:0;right:0;z-index:6;border:0;
+  padding:32px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:linear-gradient(transparent,#000d);transition:opacity .2s;
+}
+.expanded .time{color:white}
+.expanded .playback-button{width:44px;height:44px;background:#29292e;border-color:#ffffff40}
+.expanded.controls-hidden .timeline:not(:focus-within){opacity:0;pointer-events:none}
+@media(max-width:360px){.timeline{gap:6px;padding-inline:8px}.time{min-width:0;font-size:12px}}
 </style>
 </head>
 <body>
@@ -160,9 +181,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background-ima
 <div class="workspace">
 <section class="panel preview-panel" aria-label="Preview">
 <div class="stagebar"><div class="panel-title">Live preview</div><div class="segmented" id="views" role="group" aria-label="Preview mode" data-active-view="ascii"><button data-view="original">Original</button><button data-view="ascii" class="active" aria-pressed="true">ASCII</button><button data-view="split">Split</button></div></div>
-<div class="stage" id="stage"><div class="canvas-wrap" id="canvasWrap"><div class="view is-hidden" id="originalView"><span class="view-label">Original</span><img id="sourceImage" alt="Source media"><video id="sourceVideo" class="is-hidden" playsinline muted preload="auto"></video></div><div class="view" id="asciiView"><span class="view-label">ASCII</span><canvas id="output" aria-label="Converted ASCII art"></canvas></div></div><div class="drag-message is-hidden" id="dropHint">Drop an image or video here</div></div>
+<div id="player"><div class="stage" id="stage"><div class="canvas-wrap" id="canvasWrap"><div class="view is-hidden" id="originalView"><span class="view-label">Original</span><img id="sourceImage" alt="Source media"><video id="sourceVideo" class="is-hidden" playsinline muted preload="auto"></video></div><div class="view" id="asciiView"><span class="view-label">ASCII</span><canvas id="output" aria-label="Converted ASCII art"></canvas></div></div><div class="drag-message is-hidden" id="dropHint">Drop an image or video here</div></div>
 <div class="stage-meta"><span id="dimensions">—</span><span id="characters">—</span></div>
-<div class="timeline is-hidden" id="timeline"><button id="play" class="playback-button" data-playing="false" aria-label="Play video" title="Play video"><svg class="action-icon playback-play" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 5.1a.8.8 0 0 1 1.25-.66l11 6.9a.8.8 0 0 1 0 1.32l-11 6.9A.8.8 0 0 1 8 18.9Z" fill="currentColor"/></svg><svg class="action-icon playback-pause" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="6.5" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="13.5" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button><input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Video position"><span class="time" id="time">0:00 / 0:00</span></div>
+<div class="timeline is-hidden" id="timeline"><button id="play" class="playback-button" data-playing="false" aria-label="Play video" title="Play video"><svg class="action-icon playback-play" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 5.1a.8.8 0 0 1 1.25-.66l11 6.9a.8.8 0 0 1 0 1.32l-11 6.9A.8.8 0 0 1 8 18.9Z" fill="currentColor"/></svg><svg class="action-icon playback-pause" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="6.5" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="13.5" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button><input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Video position"><span class="time" id="time">0:00 / 0:00</span>
+<button id="expand" class="playback-button" aria-label="Fullscreen ASCII video" title="Fullscreen ASCII video">
+<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="enter-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+<path class="exit-icon" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+</svg></button></div></div>
 <div class="source-row"><img class="file-thumb" id="thumb" alt=""><div class="file-info"><div class="file-name" id="fileName">Eye study</div><div class="file-size" id="fileInfo">Sample photograph</div></div><select id="sample" class="sample-select" aria-label="Try sample media"><option value="" disabled selected>Try sample</option><option value="image">Sample image</option><option value="video">Sample video</option></select><button id="replace" class="icon-button"><svg class="action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 7h10.5L14.2 3.7M17.5 7l-3.3 3.3M17 17H6.5l3.3-3.3M6.5 17l3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replace</span></button></div>
 </section>
 <aside class="inspector">
@@ -251,6 +277,7 @@ function releaseSource(){
 }
 function setMedia(type,url,name,details,objectURL=null){
  if(recording)return;
+ if(player.classList.contains("expanded"))closePlayer();
  const token=++loadId;loaded=false;metadataReady=false;videoLevels=null;autoRect=null;pendingLevels=null;lastVideoTime=-1;
  releaseSource();sourceUrl=objectURL;kind=type;sourceName=name.replace(/\.[^.]+$/,"");$("fileName").textContent=name;$("fileInfo").textContent=details;
  status("Loading "+type+"…");isHidden(img,type==="video");isHidden(vid,type!=="video");isHidden($("timeline"),type!=="video");isHidden($("videoExport"),type!=="video");$("thumb").removeAttribute("src");output.width=2;output.height=2;
@@ -409,6 +436,41 @@ function render(reveal=1){
  }lines.push(line)}
  textOutput=lines.join("\n");$("dimensions").textContent=photoWidth+" × "+photoHeight+" source";$("characters").textContent=cols+" × "+rows+" characters";dirty=false;
 }
+// Keep the same decoder, canvas and playback controls while changing the preview size.
+const player=$("player"), expand=$("expand");
+function showExpanded(active){
+ player.classList.toggle("expanded",active);
+ player.classList.remove("controls-hidden");
+ const label=active?"Exit fullscreen":"Fullscreen ASCII video";
+ expand.title=label;
+ expand.setAttribute("aria-label",label);
+ for(const el of document.querySelectorAll("header,.intro,.stagebar,.source-row,.inspector,.guide,.bottom"))el.inert=active;
+ expand.focus({preventScroll:true});
+}
+function closePlayer(){
+ if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>showExpanded(false));
+ else showExpanded(false);
+}
+expand.onclick=async()=>{
+ if(player.classList.contains("expanded"))return closePlayer();
+ showExpanded(true);
+ // Keep the viewport-sized player when the browser does not support element fullscreen.
+ if(document.fullscreenEnabled){
+   try{await player.requestFullscreen()}catch{}
+ }
+};
+document.addEventListener("fullscreenchange",()=>{
+ if(player.classList.contains("expanded")&&document.fullscreenElement!==player)showExpanded(false);
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&player.classList.contains("expanded"))closePlayer();
+});
+$("stage").addEventListener("click",()=>{
+ if(!player.classList.contains("expanded"))return;
+ if(player.contains(document.activeElement))document.activeElement.blur();
+ player.classList.toggle("controls-hidden");
+});
+vid.addEventListener("ended",()=>player.classList.remove("controls-hidden"));
 function updateTime(){if(kind!=="video")return;$("seek").value=vid.currentTime||0;$("time").textContent=fmtTime(vid.currentTime)+" / "+fmtTime(vid.duration);$("play").dataset.playing=String(!vid.paused);const label=vid.paused?"Play video":"Pause video";$("play").setAttribute("aria-label",label);$("play").setAttribute("title",label)}
 $("play").onclick=async()=>{if((!loaded&&!metadataReady)||recording)return;if(vid.paused){applyPendingLevels();if(vid.ended)vid.currentTime=0;try{await vid.play()}catch{status("Unable to play this video.","error")}}else vid.pause();updateTime()};
 $("seek").oninput=()=>{if(!loaded||recording)return;vid.currentTime=Number($("seek").value);dirty=true;updateTime()};vid.addEventListener("seeked",()=>{dirty=true;updateTime()});vid.addEventListener("play",updateTime);vid.addEventListener("pause",()=>{if(!recording)applyPendingLevels();updateTime()});vid.addEventListener("ended",()=>{if(!recording)applyPendingLevels();dirty=true;updateTime()});
@@ -416,7 +478,7 @@ function animate(now){if(loaded&&!recording){const moving=kind==="video"&&!vid.p
 function download(blob,ext){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(sourceName||"glyphika")+"-ascii."+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)}
 $("png").onclick=()=>{if(!loaded||recording)return;render();output.toBlob(b=>{if(b){download(b,"png");status("PNG downloaded.","success")}else status("PNG export failed.","error")},"image/png")};
 $("txt").onclick=()=>{if(!loaded||recording)return;render();download(new Blob([textOutput],{type:"text/plain;charset=utf-8"}),"txt");status("Text downloaded. Colour is not preserved in TXT.","success")};
-function updateButtons(){for(const id of ["png","txt","seek","record"])$(id).disabled=!loaded||recording;$("play").disabled=recording||(!loaded&&!metadataReady);for(const id of ["upload","replace","sample","reset","fps","format","videoMime","reveal"])$(id).disabled=recording;for(const el of $("settingsPanel").querySelectorAll("input,select,.mode"))el.disabled=recording; if(!recording){$("foreground").disabled=settings.mode==="color";$("saturation").disabled=settings.mode!=="color"}isHidden($("videoCancel"),!recording);isHidden($("progress"),!recording)}
+function updateButtons(){for(const id of ["png","txt","seek","record","expand"])$(id).disabled=!loaded||recording;$("play").disabled=recording||(!loaded&&!metadataReady);for(const id of ["upload","replace","sample","reset","fps","format","videoMime","reveal"])$(id).disabled=recording;for(const el of $("settingsPanel").querySelectorAll("input,select,.mode"))el.disabled=recording; if(!recording){$("foreground").disabled=settings.mode==="color";$("saturation").disabled=settings.mode!=="color"}isHidden($("videoCancel"),!recording);isHidden($("progress"),!recording)}
 function waitSeek(time){return seekMedia(vid,time,6000)}
 const coding=[
 "// Glyphika — cinematic ASCII","const ramp = ' .·:+=*ox%#@';","","// Fixed tonal range per clip","const [lo, hi] = videoLevels;","","function toGlyph(r, g, b) {","  const luminance =","    r * .2126 + g * .7152 + b * .0722;","  const light = clamp(","    (luminance - lo) / (hi - lo), 0, 1","  );","  return ramp[Math.round(","    light * (ramp.length - 1)","  )];","}"
